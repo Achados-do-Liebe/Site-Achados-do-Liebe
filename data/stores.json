@@ -1,0 +1,20 @@
+[
+  {
+    "id": "store-001",
+    "name": "Shopee",
+    "slug": "shopee",
+    "logo_url": "https://example.com/shopee-logo.png",
+    "base_url": "https://shopee.com.br",
+    "active": true,
+    "created_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "store-002",
+    "name": "Shein",
+    "slug": "shein",
+    "logo_url": "https://example.com/shein-logo.png",
+    "base_url": "https://shein.com.br",
+    "active": true,
+    "created_at": "2025-01-01T00:00:00Z"
+  }
+]

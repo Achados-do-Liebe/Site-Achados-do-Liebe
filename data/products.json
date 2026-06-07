@@ -1,0 +1,42 @@
+[
+  {
+    "id": "prod-001",
+    "name": "Camiseta Oversized Streetwear Unissex",
+    "description": "Camiseta oversized com estampa anime, 100% algodão, vários tamanhos",
+    "price": 39.90,
+    "original_price": 79.90,
+    "discount_percent": 50,
+    "store": "shopee",
+    "affiliate_url": "https://shopee.com.br/product/exemplo/001",
+    "image_url": "https://example.com/img/camiseta-oversized.jpg",
+    "images": [],
+    "category_id": "cat-001",
+    "tags": ["oversized", "anime", "streetwear"],
+    "clicks": 0,
+    "active": true,
+    "is_viral": true,
+    "is_trending": false,
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "prod-002",
+    "name": "Calça Cargo Wide Leg",
+    "description": "Calça cargo estilo y2k, bolsos laterais, cintura elástica",
+    "price": 89.90,
+    "original_price": 149.90,
+    "discount_percent": 40,
+    "store": "shein",
+    "affiliate_url": "https://shein.com.br/product/exemplo/002",
+    "image_url": "https://example.com/img/calca-cargo.jpg",
+    "images": [],
+    "category_id": "cat-002",
+    "tags": ["cargo", "y2k", "wide leg"],
+    "clicks": 0,
+    "active": true,
+    "is_viral": false,
+    "is_trending": true,
+    "created_at": "2025-01-01T00:00:00Z",
+    "updated_at": "2025-01-01T00:00:00Z"
+  }
+]

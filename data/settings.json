@@ -1,0 +1,17 @@
+{
+  "site_name": "Achados do Liebe",
+  "site_description": "Os melhores achados de streetwear da Shopee e Shein",
+  "affiliate_tag": "liebe",
+  "shopee_affiliate_tag": "liebe_shopee",
+  "shein_affiliate_tag": "liebe_shein",
+  "contact_email": "contato@achadosliebe.com.br",
+  "mascot_name": "Liebe",
+  "theme_color": "#FF4D4D",
+  "banner_autoplay": true,
+  "products_per_page": 20,
+  "social_links": {
+    "instagram": "https://instagram.com/achadosliebe",
+    "tiktok": "https://tiktok.com/@achadosliebe"
+  },
+  "updated_at": "2025-01-01T00:00:00Z"
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "cat-001",
+    "name": "Camisetas",
+    "slug": "camisetas",
+    "icon": "👕",
+    "image_url": "",
+    "active": true,
+    "created_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "cat-002",
+    "name": "Calças",
+    "slug": "calcas",
+    "icon": "👖",
+    "image_url": "",
+    "active": true,
+    "created_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "cat-003",
+    "name": "Tênis",
+    "slug": "tenis",
+    "icon": "👟",
+    "image_url": "",
+    "active": true,
+    "created_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "cat-004",
+    "name": "Acessórios",
+    "slug": "acessorios",
+    "icon": "🧢",
+    "image_url": "",
+    "active": true,
+    "created_at": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "cat-005",
+    "name": "Moletons",
+    "slug": "moletons",
+    "icon": "🧥",
+    "image_url": "",
+    "active": true,
+    "created_at": "2025-01-01T00:00:00Z"
+  }
+]

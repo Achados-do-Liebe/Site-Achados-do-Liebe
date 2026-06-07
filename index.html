@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Achados do Liebe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ─── TOKENS ─────────────────────────────── */
+  :root {
+    --bg:       #0e0e0e;
+    --surface:  #171717;
+    --card:     #1c1c1c;
+    --border:   #2a2a2a;
+    --red:      #ff2d2d;
+    --red-dim:  rgba(255,45,45,.15);
+    --purple:   #7c3aed;
+    --amber:    #d97706;
+    --teal:     #0d9488;
+    --text:     #f0f0f0;
+    --muted:    #888;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --r: 12px;
+    --r-sm: 8px;
+  }
+
+  /* ─── RESET ──────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+  }
+  a { text-decoration: none; color: inherit; }
+  button { cursor: pointer; border: none; background: none; font-family: inherit; }
+  input, select, textarea { font-family: inherit; }
+
+  /* ─── SCROLLBAR ──────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ─── NAVBAR ─────────────────────────────── */
+  .navbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(14,14,14,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 28px; height: 56px; gap: 40px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-head); font-weight: 800;
+    font-size: 1.15rem; letter-spacing: .5px; flex-shrink: 0;
+  }
+  .logo-dot {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--red); display: flex; align-items: center; justify-content: center;
+    font-size: .9rem;
+  }
+  .logo span { color: var(--red); }
+  .nav-links {
+    display: flex; align-items: center; gap: 28px;
+    list-style: none; flex: 1;
+  }
+  .nav-links a {
+    font-size: .88rem; font-weight: 500; color: var(--muted);
+    transition: color .2s; white-space: nowrap;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); }
+  .viral-link { color: var(--red) !important; }
+  .viral-link::after { content: ' ✦'; font-size: .7rem; }
+  .nav-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .nav-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; transition: all .2s;
+  }
+  .nav-btn:hover { color: var(--text); border-color: var(--red); }
+
+  /* ─── ADMIN BAR ──────────────────────────── */
+  .admin-bar {
+    display: none;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+  }
+  .admin-bar.visible { display: flex; }
+  .admin-tabs { display: flex; gap: 4px; padding: 8px 0; }
+  .admin-tab {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 18px; border-radius: var(--r-sm);
+    font-size: .85rem; font-weight: 500; color: var(--muted);
+    transition: all .2s;
+  }
+  .admin-tab:hover { color: var(--text); background: var(--border); }
+  .admin-tab.active { background: var(--red); color: #fff; }
+  .admin-tab svg { width: 16px; height: 16px; }
+
+  /* ─── MAIN LAYOUT ────────────────────────── */
+  .main { padding: 28px; max-width: 1400px; margin: 0 auto; }
+
+  /* ─── SECTION TITLE ──────────────────────── */
+  .section-title {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-head); font-size: 1rem; font-weight: 700;
+    margin-bottom: 20px; color: var(--text);
+  }
+  .section-title svg { color: var(--red); }
+
+  /* ─── STAT CARDS ─────────────────────────── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 24px;
+  }
+  @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 500px) { .stats-grid { grid-template-columns: 1fr; } }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 22px 20px 20px;
+    position: relative; overflow: hidden;
+    animation: fadeUp .4s both;
+  }
+  .stat-card:nth-child(1) { animation-delay: .05s; }
+  .stat-card:nth-child(2) { animation-delay: .1s; }
+  .stat-card:nth-child(3) { animation-delay: .15s; }
+  .stat-card:nth-child(4) { animation-delay: .2s; }
+
+  .stat-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .stat-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .stat-icon.red   { background: rgba(255,45,45,.2);   }
+  .stat-icon.purple{ background: rgba(124,58,237,.2);  }
+  .stat-icon.amber { background: rgba(217,119,6,.2);   }
+  .stat-icon.teal  { background: rgba(13,148,136,.2);  }
+  .stat-trend { color: #22c55e; font-size: .8rem; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .stat-value {
+    font-family: var(--font-head); font-size: 2.2rem; font-weight: 800;
+    letter-spacing: -1px; line-height: 1; margin-bottom: 6px;
+  }
+  .stat-label { font-size: .82rem; color: var(--muted); }
+
+  /* ─── CHART ──────────────────────────────── */
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 24px;
+    margin-bottom: 24px;
+    animation: fadeUp .4s .25s both;
+  }
+  .chart-wrap {
+    position: relative; height: 220px;
+    display: flex; align-items: flex-end; gap: 0;
+    margin-top: 16px;
+  }
+  .chart-lines {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: space-between; pointer-events: none;
+  }
+  .chart-line {
+    border-top: 1px dashed var(--border);
+    display: flex; align-items: center;
+  }
+  .chart-line span {
+    font-size: .7rem; color: var(--muted);
+    min-width: 36px; margin-top: -10px;
+  }
+  .bars-wrap {
+    display: flex; align-items: flex-end;
+    gap: 12px; height: 100%; flex: 1;
+    padding-left: 40px; padding-bottom: 28px;
+  }
+  .bar-col {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end; gap: 6px; height: 100%;
+  }
+  .bar {
+    width: 100%; border-radius: 6px 6px 0 0;
+    background: var(--border); transition: background .2s;
+    position: relative; min-height: 4px;
+    cursor: pointer;
+  }
+  .bar:hover { background: #444; }
+  .bar.peak { background: var(--red); }
+  .bar.peak:hover { background: #ff5555; }
+  .bar-label { font-size: .72rem; color: var(--muted); }
+  .bar-tooltip {
+    position: absolute; bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 8px;
+    font-size: .75rem; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .bar:hover .bar-tooltip { opacity: 1; }
+
+  /* ─── TABLE ──────────────────────────────── */
+  .table-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); overflow: hidden;
+    animation: fadeUp .4s .3s both;
+    margin-bottom: 28px;
+  }
+  .table-head {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left; font-size: .75rem; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .06em;
+    padding: 10px 16px;
+  }
+  tbody tr { border-top: 1px solid var(--border); transition: background .15s; }
+  tbody tr:hover { background: rgba(255,255,255,.03); }
+  tbody td { padding: 12px 16px; font-size: .87rem; }
+  .rank-num {
+    font-family: var(--font-head); font-weight: 700;
+    color: var(--muted); font-size: .9rem;
+  }
+  .prod-name { font-weight: 500; }
+  .store-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 100px; font-size: .75rem; font-weight: 600;
+  }
+  .store-badge.shopee { background: rgba(238,77,45,.15); color: #ee4d2d; }
+  .store-badge.shein  { background: rgba(0,176,116,.15);  color: #00b074; }
+  .clicks-val { font-family: var(--font-head); font-weight: 700; color: var(--text); }
+  .trend-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .trend-bar-bg {
+    flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+  }
+  .trend-bar-fill { height: 100%; background: var(--red); border-radius: 2px; }
+
+  /* ─── PRODUCTS PAGE ──────────────────────── */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px; margin-bottom: 28px;
+  }
+  .prod-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); overflow: hidden;
+    transition: transform .2s, border-color .2s;
+    animation: fadeUp .35s both;
+    cursor: pointer;
+  }
+  .prod-card:hover { transform: translateY(-3px); border-color: #3a3a3a; }
+  .prod-img {
+    width: 100%; aspect-ratio: 1;
+    background: var(--surface); display: flex; align-items: center;
+    justify-content: center; font-size: 2.5rem;
+    position: relative; overflow: hidden;
+  }
+  .prod-img img { width: 100%; height: 100%; object-fit: cover; }
+  .prod-badge {
+    position: absolute; top: 8px; left: 8px;
+    background: var(--red); color: #fff;
+    font-size: .7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+  }
+  .prod-body { padding: 12px; }
+  .prod-title { font-size: .85rem; font-weight: 500; margin-bottom: 8px; line-height: 1.35; }
+  .prod-price-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .prod-price { font-family: var(--font-head); font-weight: 700; color: var(--red); }
+  .prod-price-old { font-size: .75rem; color: var(--muted); text-decoration: line-through; }
+  .prod-btn {
+    width: 100%; padding: 9px; border-radius: var(--r-sm);
+    background: var(--red); color: #fff;
+    font-size: .82rem; font-weight: 600; letter-spacing: .02em;
+    transition: opacity .2s;
+  }
+  .prod-btn:hover { opacity: .85; }
+
+  /* ─── ADD FORM ───────────────────────────── */
+  .form-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 28px;
+    max-width: 700px;
+    animation: fadeUp .35s both;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  input, select, textarea {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-sm); color: var(--text);
+    padding: 10px 12px; font-size: .88rem;
+    transition: border-color .2s; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--red); }
+  select option { background: var(--surface); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: flex; gap: 12px; margin-top: 20px; }
+  .btn-primary {
+    padding: 11px 24px; border-radius: var(--r-sm);
+    background: var(--red); color: #fff;
+    font-size: .88rem; font-weight: 700; letter-spacing: .02em;
+    transition: opacity .2s;
+  }
+  .btn-primary:hover { opacity: .85; }
+  .btn-ghost {
+    padding: 11px 20px; border-radius: var(--r-sm);
+    border: 1px solid var(--border); color: var(--muted);
+    font-size: .88rem; font-weight: 500;
+    transition: all .2s;
+  }
+  .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+
+  /* ─── TOAST ──────────────────────────────── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 12px 18px;
+    font-size: .87rem; transform: translateY(80px);
+    opacity: 0; transition: all .3s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.ok { border-color: #22c55e; color: #22c55e; }
+  .toast.err { border-color: var(--red); color: var(--red); }
+
+  /* ─── PAGE VISIBILITY ─────────────────────── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ─── EMPTY STATE ────────────────────────── */
+  .empty {
+    padding: 60px 20px; text-align: center; color: var(--muted);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty p { font-size: .9rem; }
+
+  /* ─── LOADER ─────────────────────────────── */
+  .loader {
+    display: flex; justify-content: center; padding: 40px;
+  }
+  .spinner {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--red);
+    animation: spin .7s linear infinite;
+  }
+
+  /* ─── ANIMATIONS ─────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ─── FILTER BAR ─────────────────────────── */
+  .filter-bar {
+    display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .filter-bar input, .filter-bar select {
+    padding: 9px 12px; font-size: .85rem;
+  }
+  .filter-bar input { flex: 1; min-width: 160px; }
+
+  /* ─── PROD TABLE (admin) ─────────────────── */
+  .action-btns { display: flex; gap: 6px; }
+  .btn-icon {
+    width: 30px; height: 30px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; transition: all .2s;
+  }
+  .btn-icon.del { background: rgba(255,45,45,.1); color: var(--red); }
+  .btn-icon.del:hover { background: rgba(255,45,45,.25); }
+  .btn-icon.go  { background: rgba(255,255,255,.06); color: var(--muted); }
+  .btn-icon.go:hover  { background: rgba(255,255,255,.12); color: var(--text); }
+
+  /* ─── TOGGLE ─────────────────────────────── */
+  .toggle-wrap { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+  .toggle {
+    width: 38px; height: 22px; border-radius: 11px;
+    background: var(--border); position: relative; cursor: pointer;
+    transition: background .2s;
+  }
+  .toggle.on { background: var(--red); }
+  .toggle::after {
+    content: ''; position: absolute; width: 16px; height: 16px;
+    background: #fff; border-radius: 50%; top: 3px; left: 3px;
+    transition: transform .2s;
+  }
+  .toggle.on::after { transform: translateX(16px); }
+
+  /* ─── ADMIN LOGIN ────────────────────────── */
+  .login-wrap {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.8); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+  }
+  .login-wrap.visible { display: flex; }
+  .login-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 36px; width: 340px;
+    animation: fadeUp .3s both;
+  }
+  .login-box h2 {
+    font-family: var(--font-head); font-size: 1.3rem; font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .login-box p { font-size: .83rem; color: var(--muted); margin-bottom: 24px; }
+  .login-box .form-group { margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ───────────────────────────────── -->
+<nav class="navbar">
+  <div class="logo">
+    <div class="logo-dot">👗</div>
+    ACHADOS DO <span>LIEBE</span>
+  </div>
+  <ul class="nav-links" id="navCategories">
+    <li><a href="#" class="active" onclick="showPublic()">Home</a></li>
+    <!-- categorias dinâmicas injetadas aqui -->
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-btn" title="Buscar" onclick="alert('Busca em breve!')">🔍</button>
+    <button class="nav-btn" title="Favoritos" onclick="alert('Favoritos em breve!')">🤍</button>
+    <button class="nav-btn" title="Admin" onclick="openAdmin()">⚙️</button>
+  </div>
+</nav>
+
+<!-- ─── ADMIN BAR ─────────────────────────────── -->
+<div class="admin-bar" id="adminBar">
+  <div class="admin-tabs">
+    <button class="admin-tab active" id="tabDash" onclick="showTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="admin-tab" id="tabProds" onclick="showTab('produtos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Produtos
+    </button>
+    <button class="admin-tab" id="tabAdd" onclick="showTab('adicionar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Adicionar
+    </button>
+    <button class="admin-tab" style="margin-left:auto" onclick="logout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sair
+    </button>
+  </div>
+</div>
+
+<!-- ─── MAIN ──────────────────────────────────── -->
+<main class="main">
+
+  <!-- ══ PÁGINA: DASHBOARD ══ -->
+  <div class="page active" id="pageDashboard">
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon red">❤️‍🔥</div>
+          <span class="stat-trend">↗ +12%</span>
+        </div>
+        <div class="stat-value" id="statCliques">—</div>
+        <div class="stat-label">Total de Cliques</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon purple">📦</div>
+          <span class="stat-trend">↗ +3</span>
+        </div>
+        <div class="stat-value" id="statProdutos">—</div>
+        <div class="stat-label">Produtos Ativos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon amber">🛍️</div>
+          <span class="stat-trend">↗</span>
+        </div>
+        <div class="stat-value" id="statLojas">—</div>
+        <div class="stat-label">Lojas Ativas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-header">
+          <div class="stat-icon teal">📈</div>
+          <span class="stat-trend">↗ top</span>
+        </div>
+        <div class="stat-value" id="statMaisClicado">—</div>
+        <div class="stat-label">Mais Clicado</div>
+      </div>
+    </div>
+
+    <!-- Gráfico -->
+    <div class="chart-card">
+      <div class="section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Cliques por dia (última semana)
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-lines" id="chartLines"></div>
+        <div class="bars-wrap" id="barsWrap"></div>
+      </div>
+    </div>
+
+    <!-- Top Produtos -->
+    <div class="table-card">
+      <div class="table-head">
+        <div class="section-title" style="margin-bottom:0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          Top Produtos por Cliques
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Produto</th>
+            <th>Loja</th>
+            <th>Cliques</th>
+            <th>Proporção</th>
+          </tr>
+        </thead>
+        <tbody id="topProductsBody">
+          <tr><td colspan="5"><div class="loader"><div class="spinner"></div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ PÁGINA: PRODUTOS (admin) ══ -->
+  <div class="page" id="pageProdutos">
+    <div class="filter-bar">
+      <input type="text" id="filterSearch" placeholder="🔍  Buscar produto..." oninput="loadAdminProducts()" />
+      <select id="filterStore" onchange="loadAdminProducts()">
+        <option value="">Todas as lojas</option>
+        <option value="shopee">Shopee</option>
+        <option value="shein">Shein</option>
+      </select>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Preço</th>
+            <th>Loja</th>
+            <th>Cliques</th>
+            <th>Ativo</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="adminProductsBody">
+          <tr><td colspan="6"><div class="loader"><div class="spinner"></div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ PÁGINA: ADICIONAR ══ -->
+  <div class="page" id="pageAdicionar">
+    <div class="form-card">
+      <div class="section-title" style="margin-bottom:20px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo Produto
+      </div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nome do produto</label>
+          <input type="text" id="fName" placeholder="Ex: Camiseta Oversized Anime" />
+        </div>
+        <div class="form-group full">
+          <label>Descrição</label>
+          <textarea id="fDesc" placeholder="Descreva o produto..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Preço (R$)</label>
+          <input type="number" id="fPrice" step="0.01" placeholder="39.90" />
+        </div>
+        <div class="form-group">
+          <label>Preço original (R$)</label>
+          <input type="number" id="fOriginal" step="0.01" placeholder="79.90" />
+        </div>
+        <div class="form-group">
+          <label>Loja</label>
+          <select id="fStore">
+            <option value="shopee">Shopee</option>
+            <option value="shein">Shein</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="fCategory">
+            <option value="">Carregando...</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Link de afiliado</label>
+          <input type="url" id="fUrl" placeholder="https://shopee.com.br/produto/..." />
+        </div>
+        <div class="form-group full">
+          <label>URL da imagem</label>
+          <input type="url" id="fImg" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>Tags (separadas por vírgula)</label>
+          <input type="text" id="fTags" placeholder="streetwear, anime, oversized" />
+        </div>
+        <div class="form-group">
+          <label>Desconto (%)</label>
+          <input type="number" id="fDiscount" placeholder="50" />
+        </div>
+      </div>
+      <div class="form-row">
+        <button class="btn-primary" onclick="submitProduct()">Salvar produto</button>
+        <button class="btn-ghost" onclick="clearForm()">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PÁGINA: SITE PÚBLICO ══ -->
+  <div class="page" id="pagePublic">
+    <div class="filter-bar">
+      <input type="text" id="pubSearch" placeholder="🔍  Buscar produto..." oninput="loadPublicProducts()" />
+      <select id="pubStore" onchange="loadPublicProducts()">
+        <option value="">Todas as lojas</option>
+        <option value="shopee">Shopee</option>
+        <option value="shein">Shein</option>
+      </select>
+      <select id="pubSort" onchange="loadPublicProducts()">
+        <option value="newest">Mais recentes</option>
+        <option value="popular">Mais clicados</option>
+        <option value="price_asc">Menor preço</option>
+        <option value="price_desc">Maior preço</option>
+      </select>
+    </div>
+    <div class="products-grid" id="publicGrid">
+      <div class="loader" style="grid-column:1/-1"><div class="spinner"></div></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ─── LOGIN MODAL ───────────────────────────── -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <h2>Área Admin</h2>
+    <p>Acesse o painel do Achados do Liebe</p>
+    <div class="form-group"><label>E-mail</label><input type="email" id="loginEmail" placeholder="admin@email.com" /></div>
+    <div class="form-group"><label>Senha</label><input type="password" id="loginPass" placeholder="••••••••" /></div>
+    <div class="form-row" style="margin-top:20px">
+      <button class="btn-primary" style="flex:1" onclick="doLogin()">Entrar</button>
+      <button class="btn-ghost" onclick="closeLogin()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─────────────────────────────────────────────
+   CONFIG
+───────────────────────────────────────────── */
+const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:5000'
+  : '';  // mesma origem em produção (Render)
+
+/* ─────────────────────────────────────────────
+   ESTADO
+───────────────────────────────────────────── */
+let isAdmin = false;
+let currentTab = 'dashboard';
+let categories = [];
+let allProducts = [];
+
+/* ─────────────────────────────────────────────
+   UTILS
+───────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+
+function fmt(n) {
+  if (n >= 1000) return (n/1000).toFixed(1).replace('.', '.') + 'k';
+  return String(n);
+}
+
+function fmtBRL(v) {
+  return 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+}
+
+function toast(msg, type = 'ok') {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  setTimeout(() => el.className = 'toast', 3000);
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  return r.json();
+}
+
+/* ─────────────────────────────────────────────
+   NAVEGAÇÃO
+───────────────────────────────────────────── */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+function showPublic(catId) {
+  showPage('pagePublic');
+  $('adminBar').classList.remove('visible');
+  loadPublicProducts(catId);
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+
+  if (tab === 'dashboard') {
+    $('tabDash').classList.add('active');
+    showPage('pageDashboard');
+    loadDashboard();
+  } else if (tab === 'produtos') {
+    $('tabProds').classList.add('active');
+    showPage('pageProdutos');
+    loadAdminProducts();
+  } else if (tab === 'adicionar') {
+    $('tabAdd').classList.add('active');
+    showPage('pageAdicionar');
+    loadCategoriesSelect();
+  }
+}
+
+/* ─────────────────────────────────────────────
+   ADMIN LOGIN
+───────────────────────────────────────────── */
+function openAdmin() {
+  if (isAdmin) { $('adminBar').classList.toggle('visible'); return; }
+  $('loginWrap').classList.add('visible');
+}
+function closeLogin() { $('loginWrap').classList.remove('visible'); }
+
+function doLogin() {
+  const email = $('loginEmail').value.trim();
+  const pass  = $('loginPass').value.trim();
+  // Demo: qualquer email/senha entra (em produção use token real)
+  if (!email || !pass) { toast('Preencha email e senha', 'err'); return; }
+  isAdmin = true;
+  closeLogin();
+  $('adminBar').classList.add('visible');
+  showTab('dashboard');
+  toast('Bem-vindo ao painel! 🎉');
+}
+
+function logout() {
+  isAdmin = false;
+  $('adminBar').classList.remove('visible');
+  showPublic();
+  toast('Sessão encerrada');
+}
+
+/* ─────────────────────────────────────────────
+   DASHBOARD
+───────────────────────────────────────────── */
+async function loadDashboard() {
+  const [summary, analytics, stores] = await Promise.all([
+    api('/analytics/summary'),
+    api('/analytics'),
+    api('/stores'),
+  ]);
+
+  // Stats
+  $('statCliques').textContent    = fmt(summary.total_clicks || 0);
+  $('statProdutos').textContent   = summary.total_products || 0;
+  $('statLojas').textContent      = stores.filter(s => s.active).length;
+  const top = (summary.top_products || [])[0];
+  $('statMaisClicado').textContent = top ? fmt(top.clicks) : '0';
+
+  // Gráfico últimos 7 dias
+  buildChart(analytics);
+
+  // Top produtos
+  buildTopTable(summary.top_products || []);
+}
+
+function buildChart(analytics) {
+  const days = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const today = new Date();
+  const week = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const iso = d.toISOString().slice(0, 10);
+    const entry = analytics.find(a => a.date === iso);
+    week.push({ label: days[d.getDay()], clicks: entry ? entry.clicks : 0 });
+  }
+
+  const max = Math.max(...week.map(w => w.clicks), 1);
+  const steps = [0, 300, 600, 900, 1200];
+
+  // Linhas
+  const linesEl = $('chartLines');
+  linesEl.innerHTML = steps.slice().reverse().map(s =>
+    `<div class="chart-line"><span>${s}</span></div>`
+  ).join('');
+
+  // Barras
+  const peakIdx = week.findIndex(w => w.clicks === Math.max(...week.map(w => w.clicks)));
+  $('barsWrap').innerHTML = week.map((w, i) => {
+    const h = Math.max((w.clicks / max) * 100, 2);
+    const peak = i === peakIdx && w.clicks > 0 ? 'peak' : '';
+    return `
+      <div class="bar-col">
+        <div class="bar ${peak}" style="height:${h}%">
+          <div class="bar-tooltip">${w.clicks} cliques</div>
+        </div>
+        <span class="bar-label">${w.label}</span>
+      </div>`;
+  }).join('');
+}
+
+function buildTopTable(products) {
+  const max = products[0]?.clicks || 1;
+  $('topProductsBody').innerHTML = products.length
+    ? products.map((p, i) => `
+        <tr>
+          <td><span class="rank-num">${i+1}</span></td>
+          <td><span class="prod-name">${p.name}</span></td>
+          <td><span class="store-badge ${p.store}">${p.store === 'shopee' ? '🛒 Shopee' : '✨ Shein'}</span></td>
+          <td><span class="clicks-val">${fmt(p.clicks)}</span></td>
+          <td>
+            <div class="trend-bar-wrap">
+              <div class="trend-bar-bg">
+                <div class="trend-bar-fill" style="width:${(p.clicks/max*100).toFixed(0)}%"></div>
+              </div>
+              <span style="font-size:.75rem;color:var(--muted);min-width:32px">${p.clicks}</span>
+            </div>
+          </td>
+        </tr>`)
+    .join('')
+    : `<tr><td colspan="5"><div class="empty"><div class="empty-icon">📊</div><p>Nenhum clique ainda</p></div></td></tr>`;
+}
+
+/* ─────────────────────────────────────────────
+   ADMIN — PRODUTOS
+───────────────────────────────────────────── */
+async function loadAdminProducts() {
+  const search = $('filterSearch')?.value || '';
+  const store  = $('filterStore')?.value  || '';
+  let url = `/products?per_page=100`;
+  if (search) url += `&search=${encodeURIComponent(search)}`;
+  if (store)  url += `&store=${store}`;
+
+  const data = await api(url);
+  const prods = data.items || [];
+  allProducts = prods;
+
+  $('adminProductsBody').innerHTML = prods.length
+    ? prods.map(p => `
+        <tr>
+          <td><span class="prod-name">${p.name}</span></td>
+          <td>${fmtBRL(p.price)}</td>
+          <td><span class="store-badge ${p.store}">${p.store === 'shopee' ? '🛒 Shopee' : '✨ Shein'}</span></td>
+          <td><span class="clicks-val">${fmt(p.clicks || 0)}</span></td>
+          <td>
+            <div class="toggle ${p.active ? 'on' : ''}" onclick="toggleActive('${p.id}', ${!p.active}, this)"></div>
+          </td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-icon go" title="Abrir link" onclick="window.open('${API}/go/${p.id}/url')">🔗</button>
+              <button class="btn-icon del" title="Excluir" onclick="deleteProduct('${p.id}', this)">🗑️</button>
+            </div>
+          </td>
+        </tr>`)
+    .join('')
+    : `<tr><td colspan="6"><div class="empty"><div class="empty-icon">📦</div><p>Nenhum produto encontrado</p></div></td></tr>`;
+}
+
+async function toggleActive(id, newVal, el) {
+  el.classList.toggle('on', newVal);
+  await api(`/products/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ active: newVal }),
+  });
+  toast(newVal ? 'Produto ativado' : 'Produto desativado');
+}
+
+async function deleteProduct(id, btn) {
+  if (!confirm('Excluir este produto?')) return;
+  btn.closest('tr').style.opacity = '.3';
+  await api(`/products/${id}`, { method: 'DELETE' });
+  toast('Produto removido');
+  loadAdminProducts();
+}
+
+/* ─────────────────────────────────────────────
+   ADMIN — ADICIONAR
+───────────────────────────────────────────── */
+async function loadCategoriesSelect() {
+  if (categories.length) return;
+  categories = await api('/categories');
+  const sel = $('fCategory');
+  sel.innerHTML = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+async function submitProduct() {
+  const name   = $('fName').value.trim();
+  const price  = parseFloat($('fPrice').value);
+  const url    = $('fUrl').value.trim();
+  const catId  = $('fCategory').value;
+
+  if (!name || !price || !url || !catId) {
+    toast('Preencha: nome, preço, link e categoria', 'err'); return;
+  }
+
+  const body = {
+    name,
+    description:    $('fDesc').value.trim(),
+    price,
+    original_price: parseFloat($('fOriginal').value) || price,
+    discount_percent: parseInt($('fDiscount').value) || 0,
+    store:          $('fStore').value,
+    affiliate_url:  url,
+    image_url:      $('fImg').value.trim(),
+    category_id:    catId,
+    tags: $('fTags').value.split(',').map(t => t.trim()).filter(Boolean),
+  };
+
+  const res = await api('/products', { method: 'POST', body: JSON.stringify(body) });
+  if (res.id) {
+    toast('Produto cadastrado! 🎉');
+    clearForm();
+  } else {
+    toast(res.error || 'Erro ao salvar', 'err');
+  }
+}
+
+function clearForm() {
+  ['fName','fDesc','fPrice','fOriginal','fUrl','fImg','fTags','fDiscount'].forEach(id => $(id).value = '');
+}
+
+/* ─────────────────────────────────────────────
+   SITE PÚBLICO
+───────────────────────────────────────────── */
+async function loadPublicProducts(catId) {
+  const search = $('pubSearch')?.value || '';
+  const store  = $('pubStore')?.value  || '';
+  const sort   = $('pubSort')?.value   || 'newest';
+
+  let url = `/products?per_page=40`;
+  if (search) url += `&search=${encodeURIComponent(search)}`;
+  if (store)  url += `&store=${store}`;
+  if (catId)  url += `&category=${catId}`;
+  url += `&sort=${sort}`;
+
+  $('publicGrid').innerHTML = `<div class="loader" style="grid-column:1/-1"><div class="spinner"></div></div>`;
+  const data = await api(url);
+  const prods = (data.items || []).filter(p => p.active);
+
+  $('publicGrid').innerHTML = prods.length
+    ? prods.map((p, i) => `
+        <div class="prod-card" style="animation-delay:${i * 0.04}s" onclick="goProduct('${p.id}')">
+          <div class="prod-img">
+            ${p.image_url
+              ? `<img src="${p.image_url}" alt="${p.name}" onerror="this.parentElement.innerHTML='👗'" />`
+              : '👗'}
+            ${p.discount_percent > 0 ? `<span class="prod-badge">-${p.discount_percent}%</span>` : ''}
+          </div>
+          <div class="prod-body">
+            <div class="prod-title">${p.name}</div>
+            <div class="prod-price-row">
+              <span class="prod-price">${fmtBRL(p.price)}</span>
+              ${p.original_price > p.price ? `<span class="prod-price-old">${fmtBRL(p.original_price)}</span>` : ''}
+            </div>
+            <button class="prod-btn" onclick="event.stopPropagation(); goAffiliate('${p.id}', '${p.store}')">
+              Ver na ${p.store === 'shopee' ? 'Shopee 🛒' : 'Shein ✨'}
+            </button>
+          </div>
+        </div>`)
+    .join('')
+    : `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🛍️</div><p>Nenhum produto encontrado</p></div>`;
+}
+
+function goProduct(id) {
+  // em breve: página de detalhe
+}
+
+function goAffiliate(productId, store) {
+  // Abre em nova aba; o backend registra o clique e redireciona
+  window.open(`${API}/go/${productId}`, '_blank');
+}
+
+/* ─────────────────────────────────────────────
+   CATEGORIAS NA NAVBAR
+───────────────────────────────────────────── */
+async function loadNavCategories() {
+  const cats = await api('/categories');
+  const nav = $('navCategories');
+  cats.filter(c => c.active).forEach(c => {
+    const li = document.createElement('li');
+    li.innerHTML = `<a href="#" onclick="showPublic('${c.id}')">${c.icon || ''} ${c.name}</a>`;
+    nav.appendChild(li);
+  });
+  // Viral
+  const viral = document.createElement('li');
+  viral.innerHTML = `<a href="#" class="viral-link" onclick="showPublic()">Viral</a>`;
+  nav.appendChild(viral);
+}
+
+/* ─────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────── */
+(async function init() {
+  await loadNavCategories();
+  loadDashboard();  // pré-carrega stats mesmo sem admin
+  showPublic();     // começa no site público
+})();
+</script>
+</body>
+</html>
